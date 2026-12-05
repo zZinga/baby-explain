@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>베이비 설명 실력 키우기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a two-player drawing game for a couple, playful and warm
+   IDEA a crayon-yellow sketchbook desk with a deck of character cards: draw one, describe it, partner draws
+   PICTURE the big flippable card on top of its deck (striped back with a question mark, white face with the character)
+   COLOUR crayon yellow ground, brown-black ink, coral accent, white card paper; night = deep plum desk
+   TYPE Jua display + Gowun Dodum text
+   LAYOUT laptop: card left, title and controls right; phone: title, card, draw button, timer, rules */
+:root{color-scheme:light dark;--bg:light-dark(#ffd84d,#251f38);--ink:light-dark(#2a1f14,#fff4d6);--soft:light-dark(#6b5434,#cbbfa0);--panel:light-dark(#fff3b8,#322a4b);--line:#2a1f14;--paper:#fffdf6;--coral:#ff5a4e;--blue:#2f6bff;--shadow:light-dark(#2a1f14,#0d0a16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+.app{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(5vw,16px,env(safe-area-inset-right,0px)) 28px max(5vw,16px,env(safe-area-inset-left,0px));display:grid;gap:18px 48px;grid-template-areas:"top" "stage" "panel"}
+.top{grid-area:top}
+h1{font:400 clamp(32px,5vw,50px)/1.05 Jua,system-ui,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:8px 0 0;color:var(--soft)}
+.stage{grid-area:stage;display:grid;place-items:center;padding:10px 0 14px}
+.deck{position:relative;width:min(100%,430px,calc(64svh * .75));aspect-ratio:3/4;perspective:1400px}
+.deck::before,.deck::after{content:"";position:absolute;inset:0;border:3px solid var(--line);border-radius:26px;background:var(--paper)}
+.deck::before{transform:rotate(-5deg) translate(-6px,6px)}
+.deck::after{transform:rotate(3.5deg) translate(5px,4px)}
+.deck.empty::before,.deck.empty::after{display:none}
+.card{position:absolute;inset:0;z-index:1;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.8,.2,1);cursor:pointer;border-radius:26px}
+.card.up{transform:rotateY(180deg)}
+.back,.face{position:absolute;inset:0;border:3px solid var(--line);border-radius:26px;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:7px 7px 0 var(--shadow);overflow:hidden}
+.back{background:repeating-linear-gradient(135deg,var(--coral) 0 18px,#ff7a66 18px 36px);display:grid;place-items:center;padding:16px}
+.back-in{width:100%;height:100%;border:3px dashed var(--paper);border-radius:16px;display:grid;place-content:center;text-align:center;color:var(--paper)}
+.q{font:400 clamp(110px,22vw,170px)/1 Jua,sans-serif;text-shadow:5px 5px 0 var(--line)}
+.back-in p{margin:6px 0 0;font:400 20px/1.2 Jua,sans-serif}
+.face{transform:rotateY(180deg);background:var(--paper);color:var(--line);display:grid;grid-template-rows:minmax(0,1fr) auto}
+.pic{position:relative;min-height:0}
+.pic img{position:absolute;top:22px;left:22px;width:calc(100% - 44px);height:calc(100% - 34px);object-fit:contain;display:block}
+.label{border-top:3px dashed #e3d9bf;padding:12px 18px 16px;text-align:center}
+.name{font:400 clamp(28px,5.5vw,38px)/1.05 Jua,sans-serif;letter-spacing:-.01em}
+.work{font-size:15px;color:#7a6845;margin-top:4px}
+.panel{grid-area:panel;display:grid;gap:16px;align-content:start}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:400 20px/1 Jua,sans-serif;color:var(--line);background:var(--paper);border:3px solid var(--line);border-radius:16px;padding:14px 18px;min-height:56px;box-shadow:4px 4px 0 var(--shadow);cursor:pointer;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--shadow)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
+.btn:focus-visible,.chip:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:4px 4px 0 var(--shadow)}
+.go{background:var(--coral);color:#fff;flex:1 1 200px;font-size:24px}
+.box{background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:16px 18px}
+:root[data-theme=dark] .box,:root:not([data-theme=light]) .box{border-color:light-dark(var(--line),#5a4f7a)}
+.boxhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.boxhead b{font:400 19px/1.2 Jua,sans-serif}
+.tally{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.tally .btn{flex:1 1 120px;font-size:18px;min-height:50px;padding:12px}
+.ok{background:#b8f0c8}.no{background:#ffd3cc}
+.score{font-size:15px;color:var(--soft);margin-top:10px}
+.rules{margin:0;padding-left:20px}
+.rules li{margin:4px 0}
+.rules li::marker{font-family:Jua,sans-serif;color:var(--coral)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.link{font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:40px}
+.credit{font-size:13px;color:var(--soft);margin:0}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);grid-template-areas:"stage top" "stage panel";align-items:start;min-height:100svh}.stage{position:sticky;top:20px;padding-top:24px}.top{padding-top:24px}}
+@media(prefers-reduced-motion:reduce){.card,.btn,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <h1>베이비 설명 실력 키우기</h1>
+    <p class="sub">설명하는 사람만 화면을 보고, 그리는 사람은 말만 듣고 그려요.</p>
+  </header>
+
+  <section class="stage" aria-label="캐릭터 카드">
+    <div class="deck" id="deck">
+      <div class="card" id="card" role="button" tabindex="0" aria-label="카드 뒤집기">
+        <div class="back"><div class="back-in"><div class="q">?</div><p id="backText">카드를 뽑아 주세요</p></div></div>
+        <div class="face"><div class="pic"><img id="img" alt=""></div><div class="label"><div class="name" id="name"></div><div class="work" id="work"></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="row">
+      <button class="btn go" id="draw" type="button">카드 뽑기</button>
+      <button class="btn" id="hide" type="button" disabled>가리기</button>
+    </div>
+
+    <div class="box">
+      <div class="boxhead"><b>다 그렸으면 비교해 봐요</b></div>
+      <div class="tally">
+        <button class="btn ok" id="ok" type="button" disabled>닮았다!</button>
+        <button class="btn no" id="no" type="button" disabled>아쉽다</button>
+      </div>
+      <div class="score" id="score">닮음 0 · 아쉬움 0</div>
+    </div>
+
+    <div class="box">
+      <div class="boxhead"><b>규칙</b></div>
+      <ol class="rules">
+        <li>캐릭터 이름, 나오는 작품 이름은 말하면 안 돼요.</li>
+        <li>모양, 색, 크기, 위치로만 설명해요. 손짓도 금지!</li>
+        <li>다 그리면 그림과 카드를 나란히 놓고 비교해요.</li>
+        <li>번갈아 가며 설명하는 사람을 바꿔요.</li>
+      </ol>
+    </div>
+
+    <div class="foot">
+      <span id="left">남은 카드 53장</span>
+      <button class="link" id="reshuffle" type="button">처음부터 다시 섞기</button>
+    </div>
+    <p class="credit">캐릭터 이미지는 위키백과와 Super Mario Wiki에 실린 공식 그림이에요. 둘이 노는 용도로만 써 주세요.</p>
+  </section>
+</main>
+
+<script>
+{
+const C=[["피카츄","포켓몬스터"],["이상해씨","포켓몬스터"],["파이리","포켓몬스터"],["꼬부기","포켓몬스터"],["잠만보","포켓몬스터"],["고라파덕","포켓몬스터"],["푸린","포켓몬스터"],["메타몽","포켓몬스터"],["이브이","포켓몬스터"],["뮤","포켓몬스터"],["팬텀","포켓몬스터"],["마리오","슈퍼 마리오"],["루이지","슈퍼 마리오"],["요시","슈퍼 마리오"],["쿠파","슈퍼 마리오"],["피치공주","슈퍼 마리오"],["동키콩","동키콩"],["커비","별의 커비"],["소닉","소닉 더 헤지혹"],["팩맨","팩맨"],["도라에몽","도라에몽"],["짱구","짱구는 못말려"],["아톰","우주소년 아톰"],["손오공","드래곤볼"],["몽키 D. 루피","원피스"],["헬로키티","산리오"],["쿠로미","산리오"],["미피","미피"],["리락쿠마","리락쿠마"],["구데타마","산리오"],["스누피","피너츠"],["찰리 브라운","피너츠"],["미키마우스","디즈니"],["미니마우스","디즈니"],["도널드 덕","디즈니"],["구피","디즈니"],["곰돌이 푸","디즈니"],["스폰지밥","네모바지 스폰지밥"],["뚱이","네모바지 스폰지밥"],["집게사장","네모바지 스폰지밥"],["호머 심슨","심슨 가족"],["바트 심슨","심슨 가족"],["톰","톰과 제리"],["제리","톰과 제리"],["벅스 바니","루니 툰"],["트위티","루니 툰"],["대피 덕","루니 툰"],["가필드","가필드"],["핑크팬더","핑크팬더"],["스쿠비 두","스쿠비 두"],["뽀빠이","뽀빠이"],["우디 우드페커","우디 우드페커"],["파파 스머프","개구쟁이 스머프"]];
+const N=C.length, KEY="baby-explain-v1";
+const $=id=>document.getElementById(id);
+const src=i=>"img/"+String(i+1).padStart(2,"0")+".webp";
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let st={order:[],pos:-1,ok:0,no:0,sec:120,judged:true};
+const shuffle=()=>{const a=[...Array(N).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}st.order=a;st.pos=-1;st.judged=true};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const valid=s=>s&&Array.isArray(s.order)&&s.order.length===N&&new Set(s.order).size===N&&s.order.every(i=>Number.isInteger(i)&&i>=0&&i<N);
+
+/* cards */
+const card=$("card");
+const isUp=()=>card.classList.contains("up");
+const paintMeta=()=>{
+  const rem=N-(st.pos+1);
+  $("left").textContent=rem>0?"남은 카드 "+rem+"장":"카드를 다 뽑았어요";
+  $("deck").classList.toggle("empty",rem<=0);
+  $("draw").textContent=rem>0?(st.pos<0?"카드 뽑기":"다음 카드 뽑기"):"다시 섞고 뽑기";
+  $("score").textContent="닮음 "+st.ok+" · 아쉬움 "+st.no;
+  $("ok").disabled=$("no").disabled=st.judged||st.pos<0;
+  $("hide").disabled=st.pos<0;
+  $("hide").textContent=isUp()?"가리기":"다시 보기";
+  $("backText").textContent=st.pos<0?"카드를 뽑아 주세요":"가려 둔 카드, 누르면 보여요";
+};
+const fill=i=>{$("img").src=src(i);$("img").alt=C[i][0];$("name").textContent=C[i][0];$("work").textContent=C[i][1]};
+const preload=()=>{const n=st.order[st.pos+1];if(n!==undefined){const im=new Image();im.src=src(n)}};
+const flip=up=>{card.classList.toggle("up",up);paintMeta()};
+
+const draw=()=>{
+  if(st.pos+1>=N)shuffle();
+  st.pos++;st.judged=false;save();
+  const i=st.order[st.pos];
+  const show=()=>{fill(i);flip(true);preload()};
+  if(isUp()&&!reduce){flip(false);setTimeout(show,320)}else show();
+};
+$("draw").addEventListener("click",draw);
+$("hide").addEventListener("click",()=>{if(st.pos>=0)flip(!isUp())});
+const cardTap=()=>{if(st.pos<0)draw();else flip(!isUp())};
+card.addEventListener("click",cardTap);
+card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();cardTap()}});
+
+const judge=good=>{if(st.judged)return;good?st.ok++:st.no++;st.judged=true;save();paintMeta()};
+$("ok").addEventListener("click",()=>judge(true));
+$("no").addEventListener("click",()=>judge(false));
+$("reshuffle").addEventListener("click",()=>{shuffle();st.ok=0;st.no=0;save();flip(false)});
+
+const start=data=>{
+  let s=data&&data.order?data:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){s=null}}
+  if(valid(s)){st={order:s.order,pos:Math.min(Math.max(-1,s.pos|0),N-1),ok:s.ok|0,no:s.no|0,judged:!!s.judged}}else shuffle();
+  if(st.pos>=0)fill(st.order[st.pos]);
+  paintMeta();preload();
+};
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
